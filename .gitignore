@@ -1,0 +1,14 @@
+# --- Scraped data: never commit (listing-level data is Zameen's content; see README) ---
+data/
+logs/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# --- OS / editor ---
+.DS_Store
+.idea/
+.vscode/

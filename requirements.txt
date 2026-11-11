@@ -1,0 +1,10 @@
+# HTTP downloading
+requests>=2.32
+# Tabular data + Parquet output (pyarrow is the Parquet engine pandas uses)
+pandas>=2.2
+pyarrow>=15.0
+numpy>=1.26
+# Reading config.yaml
+PyYAML>=6.0
+# Tests
+pytest>=8.0

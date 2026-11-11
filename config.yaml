@@ -1,0 +1,105 @@
+# =============================================================================
+# Zameen price-map scraper configuration
+# Edit this file to change WHAT gets scraped and HOW FAST.
+# Every value is read and validated by zameen/config.py.
+# =============================================================================
+
+base_url: https://www.zameen.com
+
+# -----------------------------------------------------------------------------
+# Cities. `slug` and `location_id` come straight from Zameen's search URLs:
+#   https://www.zameen.com/Houses_Property/Faisalabad-16-1.html
+#                                          ^^^^^^^^^^ ^^
+#                                          slug       location_id
+# To add a city: search it on zameen.com, copy those two parts from the URL,
+# add an entry below and set enabled: true. Nothing else needs to change.
+# -----------------------------------------------------------------------------
+cities:
+  faisalabad: { name: Faisalabad, slug: Faisalabad, location_id: 16, enabled: true }
+  lahore:     { name: Lahore,     slug: Lahore,     location_id: 1,  enabled: false }
+  karachi:    { name: Karachi,    slug: Karachi,    location_id: 2,  enabled: false }
+  islamabad:  { name: Islamabad,  slug: Islamabad,  location_id: 3,  enabled: false }
+  rawalpindi: { name: Rawalpindi, slug: Rawalpindi, location_id: 41, enabled: false }
+  multan:     { name: Multan,     slug: Multan,     location_id: 15, enabled: false }
+
+# -----------------------------------------------------------------------------
+# Property categories (for-sale only). `slug` is Zameen's URL segment.
+# `segment` groups categories in the outputs (residential vs commercial), so
+# the map can later show either layer. Turn on commercial by flipping enabled.
+# Houses and plots are always kept apart: a built house's price includes the
+# construction, so mixing them would make every area look like "the average of
+# two different markets".
+# -----------------------------------------------------------------------------
+categories:
+  houses:            { slug: Houses_Property,   segment: residential, label: Houses,            enabled: true }
+  residential_plots: { slug: Residential_Plots, segment: residential, label: Residential plots, enabled: true }
+  # Ready for later (not scraped yet):
+  commercial_plots:  { slug: Commercial_Plots,  segment: commercial,  label: Commercial plots,  enabled: false }
+  shops:             { slug: Shops,             segment: commercial,  label: Shops,             enabled: false }
+  offices:           { slug: Offices,           segment: commercial,  label: Offices,           enabled: false }
+  flats:             { slug: Flats_Apartments,  segment: residential, label: Flats,             enabled: false }
+
+# -----------------------------------------------------------------------------
+# Speed. Zameen's search pages carry 25 complete listings each (price, area,
+# GPS, location), so one request = 25 listings and we never open ad pages.
+#
+# The client runs several requests in parallel and tunes itself (AIMD, the
+# same idea TCP uses): every `ramp_up_after` clean responses it allows one
+# more parallel request, up to max_concurrency; any 429/5xx/timeout halves it
+# and pauses everyone for a moment. So it goes as fast as the site is happy
+# with, and slows down by itself the moment it is not.
+# -----------------------------------------------------------------------------
+http:
+  start_concurrency: 4
+  max_concurrency: 8
+  ramp_up_after: 10            # clean responses before allowing +1 parallel request
+  min_interval_seconds: 0.15   # minimum gap between ANY two request starts (<= ~6.7 req/s)
+  timeout_seconds: 45
+  max_retries: 4               # per page, for 429 / 5xx / timeouts, with growing back-off
+  # Zameen shows a JavaScript "Security check" page to anything that LOOKS
+  # like a browser but isn't one, and serves normal pages to clients that say
+  # honestly what they are. So we identify ourselves; spoofing a browser UA
+  # would actually get us blocked.
+  user_agent: "zameen-price-map/0.1 (personal data-analytics portfolio project)"
+  # Stop the run after this many block responses in a row (403, or the
+  # security-check page). Continuing would be rude and pointless.
+  max_consecutive_blocks: 3
+
+# -----------------------------------------------------------------------------
+# Completeness. Listings are walked newest-first (sort=date_desc): an ad
+# posted mid-crawl pushes everything down one slot, which can only cause a
+# DUPLICATE on the next page, never a gap. An ad removed mid-crawl can cause a
+# gap, so after the main pass we compare unique listings to the total Zameen
+# reports and, if short, walk again in the other sort orders below.
+# -----------------------------------------------------------------------------
+crawl:
+  main_sort: date_desc
+  fill_sorts: [price_asc, price_desc]
+  target_coverage: 0.995       # unique / reported total needed to skip fill passes
+  resume_within_hours: 12      # re-running within this window continues the same snapshot
+  # Zameen returns HTTP 500 past page 400 (10,000 listings) of any search.
+  # Bigger searches are split into price bands that each fit (see crawl.py).
+  max_pages_per_search: 400
+
+# -----------------------------------------------------------------------------
+# Cleaning thresholds (rows are FLAGGED, never deleted; aggregates skip flagged rows).
+# 1 marla = 225 sq ft here, the definition Zameen itself uses to convert areas.
+# -----------------------------------------------------------------------------
+quality:
+  min_area_marla: 1            # smaller than this is almost surely a typo
+  max_area_marla: 400          # 20 kanal; above this is farmland/typo, not a city plot
+  min_price_per_marla: 50000   # PKR; below this is a typo or a monthly rent posted as sale
+  max_price_per_marla: 100000000
+  outlier_mad_z: 3.5           # robust z-score (log scale) vs the listing's own society/sub-area...
+  outlier_min_fold: 2.0        # ...AND at least 2x above or below that area's median
+  outlier_min_group: 8         # only test areas with at least this many listings
+
+aggregate:
+  levels: [2, 3, 4, 5, 6]      # 2 = whole city, 3 = main area, 4 = sub-area, 5/6 = society/block
+  min_listings: 5              # groups below this are kept but marked low_sample
+
+paths:
+  data_dir: data               # raw pages + listing-level data (NOT committed)
+  aggregates_dir: aggregates   # per-area price tables (committed, these feed the map)
+  report_dir: reports
+  log_dir: logs
