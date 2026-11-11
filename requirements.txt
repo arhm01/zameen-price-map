@@ -4,6 +4,8 @@ requests>=2.32
 pandas>=2.2
 pyarrow>=15.0
 numpy>=1.26
+# Hexagonal grid for the map's grid layer
+h3>=4.1
 # Reading config.yaml
 PyYAML>=6.0
 # Tests

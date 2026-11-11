@@ -3,6 +3,7 @@
   python -m zameen run                      # scrape + build every enabled city
   python -m zameen scrape --city faisalabad # just download pages
   python -m zameen build  --city faisalabad # just rebuild data from saved pages
+  python -m zameen map                      # just re-export the web map's data (site/data/)
   python -m zameen scrape --max-pages 2     # quick smoke test (2 pages per category)
 
 Options:
@@ -23,6 +24,7 @@ from zameen.build import build_snapshot
 from zameen.config import DEFAULT_CONFIG, load_config
 from zameen.crawl import crawl_city
 from zameen.fetch import BlockedError, Client
+from zameen.mapdata import export_map
 from zameen.report import write_report
 
 log = logging.getLogger("zameen")
@@ -43,7 +45,7 @@ def setup_logging(log_dir) -> None:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m zameen", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["run", "scrape", "build"])
+    ap.add_argument("command", choices=["run", "scrape", "build", "map"])
     ap.add_argument("--city")
     ap.add_argument("--category", action="append")
     ap.add_argument("--max-pages", type=int)
@@ -70,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
         categories = cfg.enabled_categories()
 
     client = Client(cfg.http)
-    for city in cities:
+    for city in cities if args.command != "map" else []:
         if args.command in ("run", "scrape"):
             t0 = time.monotonic()
             try:
@@ -87,6 +89,8 @@ def main(argv: list[str] | None = None) -> int:
             result = build_snapshot(cfg, city, snapshot_id=args.snapshot)
             path = write_report(cfg, city, result)
             log.info("report: %s", path)
+    if args.command in ("run", "build", "map"):
+        export_map(cfg, cities)
     return 0
 
 

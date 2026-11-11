@@ -2,8 +2,8 @@
 
 A fast, resumable scraper that collects **every active for-sale listing** for a city on
 [Zameen.com](https://www.zameen.com), Pakistan's largest property portal, and turns them into
-**price per marla by area**, with houses and residential plots kept separate. These per-area tables will
-feed an interactive price map; that comes later. This repo is the data pipeline.
+**price per marla by area**, with houses and residential plots kept separate, shown on an
+**interactive price map** ([`site/`](site/), see [The map](#the-map)).
 
 Cities so far: **Faisalabad, Lahore, Islamabad and Karachi**. Adding another city, or commercial property, is a config
 change (see [Adding cities and categories](#adding-cities-and-categories)).
@@ -76,6 +76,44 @@ Full tables, coverage and data-quality numbers per city: [`reports/`](reports/) 
 
 ---
 
+## The map
+
+[`site/`](site/) is a static web page (Leaflet, no build step) that reads `site/data/*.json`. To run it:
+
+```bash
+python3 -m http.server 8766 --directory site     # then open http://localhost:8766
+```
+
+- **City switcher and Houses / Plots toggle.** The headline shows the city median and the middle half of listings.
+- **Named areas:** one circle per Zameen location at its centre. Colour = median price per marla,
+  size = number of listings, hollow dashed circle = fewer than 5 listings. Hover for the price; click for
+  median, mean, middle-half range, comparison with the city median, and the typical plot/house.
+- **Detail follows zoom:** main areas (Gulberg, DHA Defence) when zoomed out, sub-areas (DHA Phase 6),
+  then societies/blocks as you zoom in. Places Zameen never subdivides stay visible at every level.
+  "Main / Sub-area / Society" pins one level.
+- **Grid:** hexagons of ~0.74 km² ([H3](https://h3geo.org) resolution 8) with the median of the listings
+  inside. Zameen publishes points, not area boundaries, so this is the only honest way to show prices as a
+  continuous surface. Cells need 3+ listings.
+- **Units:** per marla, per sq ft, or per sq yd (how Karachi prices land).
+- **Ranked list:** every area at the current detail level, priciest first, with search. Clicking one flies there.
+- **Shareable state:** the URL hash holds city, type, layer, detail and unit
+  (`#city=karachi&cat=residential_plots&layer=grid&unit=sqyd`).
+- Works on phones (the panel becomes a bottom sheet) and follows the system light/dark theme.
+
+**Colour.** One blue, light to dark, in 5 classes, with breaks at the city's **quintiles** of listing prices.
+So each colour holds a fifth of that city's listings, and the full range is used in every city. Colours
+are relative to the city, so the same shade does not mean the same price in Lahore and Faisalabad (the
+legend shows the numbers). Five classes is as many as one hue can hold while neighbouring steps stay
+distinguishable. The ramp was checked with a palette validator for monotone lightness, visible gaps
+between steps, and contrast of the lightest step, in both light and dark mode. In dark mode the ramp
+flips, so the most expensive class is always the highest-contrast one.
+
+**Map data** (`python -m zameen map`, also run by `run` and `build`) is written to `site/data/<city>.json`.
+It contains only aggregates: per-area statistics and grid cells with 3+ listings. Basemap: Esri gray
+canvas (keyless).
+
+---
+
 ## Quick start
 
 ```bash
@@ -85,7 +123,8 @@ python3 -m venv .venv
 
 .venv/bin/python -m zameen run                       # scrape + build every enabled city
 .venv/bin/python -m zameen scrape --max-pages 2      # 2-page smoke test per category
-.venv/bin/python -m zameen build                     # rebuild tables from saved pages (no network)
+.venv/bin/python -m zameen build                     # rebuild tables + map data from saved pages (no network)
+.venv/bin/python -m zameen map                       # re-export only the map data
 .venv/bin/python -m pytest -q                        # tests
 ```
 
@@ -108,6 +147,8 @@ so price trends build up automatically if you run it on a schedule.
                                             ──► aggregates/<city>/price_per_marla_latest.csv   (committed)
                                             ──► aggregates/<city>/price_per_marla_history.csv  (committed)
                                   report.py ──► reports/<city>_summary.md                      (committed)
+                                 mapdata.py ──► site/data/<city>.json (areas + hex grid)       (committed)
+                                                   └─► site/ (index.html, app.js) = the map
 ```
 
 **1. Search pages only, never ad pages.** Zameen's search pages are rendered on the server and embed their
@@ -245,8 +286,12 @@ not tested. What it does catch: a 5 marla plot at 4 lakh/marla in a society whos
 - **Zameen is not the whole market.** In Faisalabad it is dominated by planned societies (Citi Housing,
   Wapda City, Eden, Canal Road schemes). Older inner-city neighbourhoods are thinly listed or missing,
   which is why only 23 main areas have 5+ house listings. Lahore is far better covered (167), but its
-  walled city and older central areas are still thin compared with DHA and Bahria. The map should show `low_sample` areas
-  differently, and say that blank areas mean "no listings", not "no value".
+  walled city and older central areas are still thin compared with DHA and Bahria. On the map, blank space
+  means "no listings", not "no value", and areas with under 5 listings are drawn hollow.
+- **Zameen's city lines are its own.** "Islamabad" includes Bahria Town, DHA and other schemes along the GT
+  Road toward Rawalpindi, so Islamabad's map reaches well past the sectors.
+- **Area centres are approximate.** A named area's circle sits at the median GPS point of its listings,
+  not at an official centre. Zameen's coordinates are sometimes society-level rather than plot-level.
 - **Asking prices for plots sold as "files"** (allocation rights before a plot number exists) are a
   separate Zameen category and are not included.
 - **One snapshot so far.** `price_per_marla_history.csv` builds trends only once the scraper runs regularly.
@@ -283,8 +328,9 @@ Sizes (houses + residential plots, 11 Nov 2026). Once the client reaches full sp
 
 ## Tests
 
-`pytest -q` runs 12 tests on synthetic pages: JSON extraction, removal of personal data, marla maths,
-location levels, every cleaning rule, aggregation, URL building and price-band splitting. Fixtures are
+`pytest -q` runs 15 tests on synthetic pages: JSON extraction, removal of personal data, marla maths,
+location levels, every cleaning rule, aggregation, URL building, price-band splitting and the map's
+colour breaks. Fixtures are
 made up, so no real seller data is committed.
 
 ## Project structure
@@ -297,8 +343,10 @@ zameen/
   parse.py             window.state JSON -> sanitized hits -> flat rows (marla maths here)
   build.py             cleaning flags, de-duplication, per-area aggregation
   report.py            markdown summary per city
+  mapdata.py           aggregates + H3 hex grid -> site/data/<city>.json
   __main__.py          CLI
-aggregates/<city>/     per-area price tables (committed; these feed the map)
+site/                  the interactive map (index.html, app.js, style.css, data/)
+aggregates/<city>/     per-area price tables (committed)
 reports/               per-city summary
 tests/
 data/, logs/           raw pages and listing-level data (git-ignored)
@@ -309,4 +357,5 @@ data/, logs/           raw pages and listing-level data (git-ignored)
 This is a personal, non-commercial analytics project. The scraper requests only public search pages that
 `robots.txt` allows (`/Houses_Property/...`, `/Residential_Plots/...`), identifies itself in its
 User-Agent, slows down by itself when the site struggles, and stops when blocked. Seller names and phone
-numbers are dropped before anything is written to disk. Only aggregate per-area figures are published.
+numbers are dropped before anything is written to disk. Only aggregate figures are published: per-area
+statistics, and grid cells with at least 3 listings, so no single listing can be picked out.
