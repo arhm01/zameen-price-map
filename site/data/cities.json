@@ -1,0 +1,42 @@
+[
+ {
+  "key": "lahore",
+  "name": "Lahore",
+  "scraped_at": "2026-11-11",
+  "categories": [
+   "houses",
+   "residential_plots"
+  ],
+  "listings": 32778
+ },
+ {
+  "key": "islamabad",
+  "name": "Islamabad",
+  "scraped_at": "2026-11-11",
+  "categories": [
+   "houses",
+   "residential_plots"
+  ],
+  "listings": 22485
+ },
+ {
+  "key": "karachi",
+  "name": "Karachi",
+  "scraped_at": "2026-11-11",
+  "categories": [
+   "houses",
+   "residential_plots"
+  ],
+  "listings": 14456
+ },
+ {
+  "key": "faisalabad",
+  "name": "Faisalabad",
+  "scraped_at": "2026-11-11",
+  "categories": [
+   "houses",
+   "residential_plots"
+  ],
+  "listings": 1792
+ }
+]

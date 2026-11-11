@@ -1,6 +1,6 @@
 # --- Scraped data: never commit (listing-level data is Zameen's content; see README) ---
-data/
-logs/
+/data/
+/logs/
 
 # --- Python ---
 __pycache__/
