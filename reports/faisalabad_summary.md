@@ -6,8 +6,8 @@ Crawl status: **finished**, started 2026-11-11T01:49 UTC.
 
 | Category | Zameen total | Unique scraped | Coverage | Passes |
 |---|---:|---:|---:|---|
-| Houses | 794 | 794 | 100.0% | date_desc (32 pages, 15s) |
-| Residential plots | 1,750 | 1,750 | 100.0% | date_desc (70 pages, 17s) |
+| Houses | 794 | 794 | 100.00% | date_desc (32 pages, 15s) |
+| Residential plots | 1,750 | 1,750 | 100.00% | date_desc (70 pages, 17s) |
 
 HTTP: 98 requests, 0 retries, 0 blocks, 129 MB of HTML.
 

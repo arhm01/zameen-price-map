@@ -8,6 +8,8 @@ import pandas as pd
 
 from zameen.config import City, Config
 
+MAX_TABLE_ROWS = 75
+
 
 def _pkr(x: float) -> str:
     """PKR in the units Pakistanis actually use: lakh (1e5) and crore (1e7)."""
@@ -30,7 +32,7 @@ def write_report(cfg: Config, city: City, result: dict) -> Path:
               "|---|---:|---:|---:|---|"]
     for key, info in m["categories"].items():
         passes = ", ".join(f"{p['sort']} ({p['pages']} pages, {p['seconds']:.0f}s)" for p in info["passes"])
-        cov = f"{100 * info['coverage']:.1f}%" if info.get("coverage") is not None else "n/a"
+        cov = f"{100 * info['coverage']:.2f}%" if info.get("coverage") is not None else "n/a"
         lines.append(f"| {cfg.categories[key].label} | {info['reported_total']:,} | "
                      f"{info['unique_listings']:,} | {cov} | {passes} |")
     if m.get("http_stats"):
@@ -58,11 +60,18 @@ def write_report(cfg: Config, city: City, result: dict) -> Path:
                          f"(mean {_pkr(r['mean_ppm'])}, IQR {_pkr(r['p25_ppm'])} to {_pkr(r['p75_ppm'])}, "
                          f"{int(r['n_listings']):,} listings).")
         for lv, title in [(3, "main areas"), (4, "sub-areas / societies")]:
-            t = a[(a["level"] == lv) & ~a["low_sample"]].sort_values("median_ppm", ascending=False)
+            t = a[(a["level"] == lv) & ~a["low_sample"]]
             if t.empty:
                 continue
-            lines += ["", f"### All {title} with at least {cfg.aggregate.min_listings} listings, "
-                          "most expensive first", "",
+            # Big cities have hundreds of areas; keep the report readable and
+            # leave the complete list to the CSV.
+            n_all = len(t)
+            t = t.nlargest(MAX_TABLE_ROWS, "n_listings").sort_values("median_ppm", ascending=False)
+            heading = (f"### All {title} with at least {cfg.aggregate.min_listings} listings"
+                       if n_all <= MAX_TABLE_ROWS else
+                       f"### The {MAX_TABLE_ROWS} most-listed {title} (of {n_all} with "
+                       f"{cfg.aggregate.min_listings}+ listings; all are in aggregates/{city.key}/)")
+            lines += ["", f"{heading}, most expensive first", "",
                       "| Area | Listings | Median / marla | Mean / marla | Typical size (marla) |",
                       "|---|---:|---:|---:|---:|"]
             for _, r in t.iterrows():

@@ -16,7 +16,7 @@ base_url: https://www.zameen.com
 # -----------------------------------------------------------------------------
 cities:
   faisalabad: { name: Faisalabad, slug: Faisalabad, location_id: 16, enabled: true }
-  lahore:     { name: Lahore,     slug: Lahore,     location_id: 1,  enabled: false }
+  lahore:     { name: Lahore,     slug: Lahore,     location_id: 1,  enabled: true }
   karachi:    { name: Karachi,    slug: Karachi,    location_id: 2,  enabled: false }
   islamabad:  { name: Islamabad,  slug: Islamabad,  location_id: 3,  enabled: false }
   rawalpindi: { name: Rawalpindi, slug: Rawalpindi, location_id: 41, enabled: false }
