@@ -129,10 +129,12 @@ def export_map(cfg: Config, cities: list[City]) -> list[Path]:
         written.append(path)
         log.info("map data: %s (%d KB)", path.name, path.stat().st_size // 1024)
 
-    # The index lists every city that has a data file, not just the ones exported now.
+    # The index lists every configured city that has a data file, not just the
+    # ones exported now. (site/data also holds insights.json, so match by city key.)
     index = []
-    for p in sorted(SITE_DATA.glob("*.json")):
-        if p.name == "cities.json":
+    for key in cfg.cities:
+        p = SITE_DATA / f"{key}.json"
+        if not p.exists():
             continue
         d = json.loads(p.read_text(encoding="utf-8"))
         index.append({"key": d["key"], "name": d["name"], "scraped_at": d["scraped_at"],

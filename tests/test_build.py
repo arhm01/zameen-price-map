@@ -21,6 +21,7 @@ def row(i, ppm, marla=5.0, loc="A", cat="houses", **kw):
         "l5_id": None, "l5_name": None, "l6_id": None, "l6_name": None,
         "lat": 31.0, "lng": 73.0, "has_exact_geography": True, "has_installment_plan": False,
         "created_at": f"2026-01-{i % 28 + 1:02d}",
+        "title": "5 Marla House For Sale" if cat == "houses" else "5 Marla Plot For Sale",
     }
     r.update(kw)
     return r
@@ -54,3 +55,16 @@ def test_aggregate_levels_and_low_sample(cfg):
     b = agg[(agg["level"] == 3) & (agg["location_id"] == "B")].iloc[0]
     assert a["median_ppm"] == 4_000_000 and not a["low_sample"]
     assert b["n_listings"] == 2 and b["low_sample"]
+
+
+def test_wrong_category(cfg):
+    rows = [
+        row(1, 4_000_000, title="1 Kanal Plot for sale Margalla Enclave"),               # plot filed as house
+        row(2, 4_000_000, title="D Markaz Commercial Plot 80x80"),                       # commercial filed as house
+        row(3, 4_000_000, title="Brand new 1 kanal house, 6 beds"),                      # a real house
+        row(4, 1_000_000, cat="residential_plots", title="11 Marla Fully Renovated House For Sale"),
+        row(5, 1_000_000, cat="residential_plots", title="10 marla plot, ideal to build your dream house"),
+    ]
+    df = add_quality_flags(pd.DataFrame(rows), cfg).set_index("listing_id")
+    flagged = {i for i in df.index if "wrong_category" in df.loc[i, "quality_flags"]}
+    assert flagged == {"1", "2", "4"}

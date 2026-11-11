@@ -24,6 +24,7 @@ from zameen.build import build_snapshot
 from zameen.config import DEFAULT_CONFIG, load_config
 from zameen.crawl import crawl_city
 from zameen.fetch import BlockedError, Client
+from zameen.insights import export_insights
 from zameen.mapdata import export_map
 from zameen.report import write_report
 
@@ -91,6 +92,8 @@ def main(argv: list[str] | None = None) -> int:
             log.info("report: %s", path)
     if args.command in ("run", "build", "map"):
         export_map(cfg, cities)
+        # The write-up compares cities, so it always uses every city that has data.
+        export_insights(cfg, list(cfg.cities.values()))
     return 0
 
 

@@ -28,6 +28,13 @@ aggregates simply skip rows with an excluding flag):
                                       every plot is listed at the same rate) flagging a
                                       normal 20% difference. Groups smaller than
                                       outlier_min_group are not tested.
+  7. wrong_category                 -> the ad is filed under the wrong type: a "house"
+                                      whose title is about a plot or a shop/commercial
+                                      unit and never mentions a house (0.4% of house
+                                      ads), or a "plot" whose title describes a house
+                                      and isn't about building one (0.15% of plots).
+                                      Found when DHA Phase 4 Islamabad's houses came
+                                      out at 16 lakh/marla: half its "houses" were plots.
 """
 
 from __future__ import annotations
@@ -44,7 +51,16 @@ from zameen.parse import flatten_hit
 
 log = logging.getLogger("zameen.build")
 
-EXCLUDING_FLAGS = {"missing_price", "missing_area", "area_too_small", "area_too_large",
+# Title patterns for rule 7. Word boundaries keep "plot" from matching "plotting"
+# and "home" from matching "homeland".
+_HOUSE_WORDS = (r"house|home|villa|bungalow|portion|storey|story|\bbeds?\b|bedroom|room|floor|"
+                r"constructed|built|structure")
+_PLOT_WORDS = r"\bplots?\b|\bfile\b"
+_COMMERCIAL_WORDS = r"\bcommercial\b|\bshop\b|\boffice\b|\bplaza\b"
+_HOUSE_IN_PLOT = r"\bhouse\b|\bhome\b|\bvilla\b|\bbungalow\b|double stor|single stor|\bbeds?\b|bedroom"
+_BUILDING_TALK = r"\bplots?\b|\bfile\b|\bland\b|possession|build|construct|dream|demolish"
+
+EXCLUDING_FLAGS = {"wrong_category", "missing_price", "missing_area", "area_too_small", "area_too_large",
                    "ppm_out_of_bounds", "installment_plan", "probable_duplicate", "ppm_outlier"}
 
 # Sort passes in priority order: when a listing was seen in several passes we
@@ -101,6 +117,13 @@ def add_quality_flags(df: pd.DataFrame, cfg: Config) -> pd.DataFrame:
     mark((df["price_per_marla"] < q.min_price_per_marla) | (df["price_per_marla"] > q.max_price_per_marla),
          "ppm_out_of_bounds")
     mark(df["has_installment_plan"], "installment_plan")
+
+    title = df["title"].fillna("").str.lower()
+    is_house, is_plot = df["category"] == "houses", df["category"] == "residential_plots"
+    house_talk = title.str.contains(_HOUSE_WORDS)
+    mark(is_house & ~house_talk & (title.str.contains(_PLOT_WORDS) | title.str.contains(_COMMERCIAL_WORDS)),
+         "wrong_category")
+    mark(is_plot & title.str.contains(_HOUSE_IN_PLOT) & ~title.str.contains(_BUILDING_TALK), "wrong_category")
 
     # Duplicates: the same property posted by several agents/agencies.
     # Only rows with a price and an area can be duplicates of each other.

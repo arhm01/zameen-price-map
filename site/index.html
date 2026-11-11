@@ -3,90 +3,225 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Price per Marla Map</title>
-  <meta name="description" content="Median asking price per marla by area for houses and residential plots in Pakistani cities, from every Zameen.com listing.">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="style.css">
+  <title>What a Marla Costs</title>
+  <meta name="description" content="Every for-sale house and plot on Zameen.com in Lahore, Karachi, Islamabad and Faisalabad, scraped and mapped: price per marla by neighbourhood, and what the asking prices reveal.">
+  <link rel="stylesheet" href="story.css">
 </head>
 <body>
-  <div id="map" aria-label="Map of price per marla by area"></div>
+<main>
 
-  <aside id="panel" class="panel" aria-label="Map controls and area list">
-    <button id="sheet-toggle" class="sheet-handle" aria-expanded="true" aria-controls="panel-body">
-      <span class="sheet-grip" aria-hidden="true"></span>
-      <span class="sr-only">Show or hide panel</span>
-    </button>
+  <header class="hero">
+    <p class="eyebrow">Data project · Pakistan real estate</p>
+    <h1>What a marla costs</h1>
+    <p class="dek">I scraped every house and plot for sale on Zameen.com in Lahore, Karachi, Islamabad and
+      Faisalabad, <span data-t="scraped"></span> ads, and turned them into a live price map. Here is what the
+      asking prices say about where land is valuable, and why.</p>
+    <p class="byline">Asking prices as of <span data-t="date"></span> · Scraper, analysis and map built from scratch</p>
 
-    <header class="panel-head">
-      <p class="eyebrow">Asking price per marla</p>
-      <div class="title-row">
-        <label class="sr-only" for="city">City</label>
-        <select id="city" class="city-select"></select>
-      </div>
-      <div class="seg" role="radiogroup" aria-label="Property type" id="cat-seg">
-        <button role="radio" data-cat="houses" aria-checked="true">Houses</button>
-        <button role="radio" data-cat="residential_plots" aria-checked="false">Plots</button>
-      </div>
-    </header>
-
-    <div id="panel-body" class="panel-body">
-      <section class="headline" aria-live="polite">
-        <div class="hero" id="hero-value">–</div>
-        <div class="hero-sub" id="hero-sub"></div>
-      </section>
-
-      <section class="controls">
-        <div class="control">
-          <span class="control-label">Show</span>
-          <div class="seg seg-sm" role="radiogroup" aria-label="Layer" id="layer-seg">
-            <button role="radio" data-layer="areas" aria-checked="true">Named areas</button>
-            <button role="radio" data-layer="grid" aria-checked="false">Grid</button>
-          </div>
-        </div>
-        <div class="control" id="detail-control">
-          <span class="control-label">Detail</span>
-          <div class="seg seg-sm" role="radiogroup" aria-label="Area detail" id="detail-seg">
-            <button role="radio" data-detail="auto" aria-checked="true">Auto</button>
-            <button role="radio" data-detail="3" aria-checked="false">Main</button>
-            <button role="radio" data-detail="4" aria-checked="false">Sub-area</button>
-            <button role="radio" data-detail="5" aria-checked="false">Society</button>
-          </div>
-        </div>
-        <div class="control">
-          <label class="control-label" for="unit">Unit</label>
-          <select id="unit" class="small-select">
-            <option value="marla">per marla</option>
-            <option value="sqft">per sq ft</option>
-            <option value="sqyd">per sq yd</option>
-          </select>
-        </div>
-      </section>
-
-      <section class="legend" aria-label="Colour legend">
-        <div class="legend-scale" id="legend-scale"></div>
-        <div class="legend-labels" id="legend-labels"></div>
-        <p class="legend-note" id="legend-note"></p>
-      </section>
-
-      <section class="list-wrap">
-        <div class="list-head">
-          <h2 id="list-title">Areas</h2>
-          <label class="sr-only" for="search">Search areas</label>
-          <input id="search" type="search" placeholder="Search areas" autocomplete="off">
-        </div>
-        <ol id="area-list" class="area-list"></ol>
-      </section>
-
-      <footer class="panel-foot">
-        <p>Median <strong>asking</strong> prices of every for-sale listing on Zameen.com, scraped
-          <span id="snapshot-date"></span>. Repeated ads count once; outliers and instalment ads are left out.
-          1 marla = 225 sq ft = 25 sq yd. Areas with fewer than 5 listings are drawn hollow; blank space means
-          no listings, not no value.</p>
-      </footer>
+    <div class="tiles">
+      <div class="tile"><div class="k">Listings scraped</div><div class="v" data-t="scraped"></div>
+        <div class="s"><span data-t="coverage"></span> of everything Zameen listed</div></div>
+      <div class="tile"><div class="k">Neighbourhoods priced</div><div class="v" data-t="hoods"></div>
+        <div class="s">across <span data-t="cities"></span> cities</div></div>
+      <div class="tile"><div class="k">Clean listings used</div><div class="v" data-t="used"></div>
+        <div class="s">after removing repeats and outliers</div></div>
+      <div class="tile"><div class="k">Time to crawl it all</div><div class="v" data-t="minutes"></div>
+        <div class="s"><span data-t="requests"></span> requests, zero blocks</div></div>
     </div>
-  </aside>
+  </header>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-  <script src="app.js"></script>
+  <section id="map">
+    <h2>The map</h2>
+    <p class="answer">Every neighbourhood, coloured by its median asking price per marla. Switch city, houses
+      or plots, or the hexagon grid; zoom in for sub-areas and societies; click any circle for details.</p>
+    <div class="map-frame">
+      <iframe src="map.html#city=lahore&cat=houses&layer=areas" title="Interactive price per marla map" loading="lazy"></iframe>
+    </div>
+    <p class="note"><a href="map.html">Open the map full screen →</a></p>
+  </section>
+
+  <section id="cities">
+    <p class="kicker">1 · The four cities</p>
+    <h2>Karachi asks the most for both houses and land</h2>
+    <p class="answer" id="cities-answer"></p>
+    <div class="card">
+      <h3>Median asking price per marla, with the middle half of listings</h3>
+      <p class="sub">Dot = median. Bar = 25th to 75th percentile. PKR lakh per marla (1 lakh = 100,000).</p>
+      <div class="legend" aria-hidden="true">
+        <span><i class="sw s1"></i>Houses</span><span><i class="sw s2"></i>Plots</span>
+      </div>
+      <div id="chart-cities" class="chart"></div>
+    </div>
+  </section>
+
+  <section id="distance">
+    <p class="kicker">2 · Distance from the centre</p>
+    <h2>The location premium lives in the land, not the house</h2>
+    <p class="answer" id="distance-answer"></p>
+    <div class="card">
+      <h3>Median asking price per marla by distance from the city centre</h3>
+      <p class="sub">Centres: <span id="centre-list"></span>. Distance bands with at least 30 listings.</p>
+      <div class="legend" aria-hidden="true">
+        <span><i class="sw s1"></i>Houses</span><span><i class="sw s2"></i>Plots</span>
+      </div>
+      <div id="chart-distance" class="chart"></div>
+    </div>
+    <p class="note" id="distance-note"></p>
+  </section>
+
+  <section id="size">
+    <p class="kicker">3 · Plot size</p>
+    <h2>Buy bigger, pay less per marla</h2>
+    <p class="answer" id="size-answer"></p>
+    <div class="row2">
+      <div class="card">
+        <h3>Price per marla relative to a 5-marla unit in the same neighbourhood</h3>
+        <p class="sub">Median across neighbourhoods with 3+ listings at both sizes. 5 marla = 100.</p>
+        <div class="legend" aria-hidden="true">
+          <span><i class="sw s1"></i>Houses</span><span><i class="sw s2"></i>Plots</span>
+        </div>
+        <div id="chart-size" class="chart"></div>
+      </div>
+      <div class="card explain">
+        <h3>Why compare inside a neighbourhood?</h3>
+        <p>City-wide, big plots look <em>more</em> expensive per marla, because 1-kanal plots cluster in DHA and
+          the old elite schemes while 5-marla plots dominate cheaper areas. Comparing each size only with its
+          neighbours removes that. What remains is the bulk discount: fewer buyers can afford the larger unit,
+          so sellers price its land lower.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="brands">
+    <p class="kicker">4 · Same name, different city</p>
+    <h2>A DHA plot in Karachi asks almost four times one in Islamabad</h2>
+    <p class="answer" id="brands-answer"></p>
+    <div class="card">
+      <h3>DHA and Bahria Town across cities, median price per marla</h3>
+      <p class="sub">Each row is the whole scheme in that city (all phases). PKR lakh per marla.</p>
+      <div class="legend" aria-hidden="true">
+        <span><i class="sw s1"></i>Houses</span><span><i class="sw s2"></i>Plots</span>
+      </div>
+      <div id="chart-brands" class="chart"></div>
+    </div>
+  </section>
+
+  <section id="spread">
+    <p class="kicker">5 · Inside each city</p>
+    <h2>How far apart are neighbourhoods?</h2>
+    <p class="answer" id="spread-answer"></p>
+    <div class="card">
+      <div class="controls">
+        <label>City <select id="spread-city"></select></label>
+        <div class="seg" role="radiogroup" aria-label="Property type" id="spread-type">
+          <button role="radio" data-v="houses" aria-checked="true">Houses</button>
+          <button role="radio" data-v="plots" aria-checked="false">Plots</button>
+        </div>
+      </div>
+      <h3 id="spread-title"></h3>
+      <p class="sub" id="spread-sub"></p>
+      <div id="chart-spread" class="chart"></div>
+    </div>
+  </section>
+
+  <section id="budget">
+    <p class="kicker">6 · Try it</p>
+    <h2>What can your budget buy?</h2>
+    <p class="answer">Pick a budget, a property type and a size. The tool finds every neighbourhood where the
+      typical asking price for exactly that size fits.</p>
+    <div class="card">
+      <div class="controls budget-controls">
+        <label class="budget-label">Budget <strong id="budget-value"></strong>
+          <input type="range" id="budget" min="0" max="1000" step="1" value="560" aria-describedby="budget-value"></label>
+        <div class="seg" role="radiogroup" aria-label="Property type" id="budget-type">
+          <button role="radio" data-v="houses" aria-checked="true">House</button>
+          <button role="radio" data-v="plots" aria-checked="false">Plot</button>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Size" id="budget-size">
+          <button role="radio" data-v="5" aria-checked="false">5 marla</button>
+          <button role="radio" data-v="10" aria-checked="true">10 marla</button>
+          <button role="radio" data-v="20" aria-checked="false">1 kanal</button>
+        </div>
+      </div>
+      <div class="budget-cities" id="budget-cities"></div>
+      <div class="budget-lists">
+        <div><h3>The priciest addresses within budget</h3><ol id="budget-top" class="hood-list"></ol></div>
+        <div><h3>Just out of reach</h3><ol id="budget-next" class="hood-list"></ol></div>
+      </div>
+      <p class="sub">"Typical" = the median asking price of listings of exactly that size in the neighbourhood
+        (3 or more such listings). Asking prices usually exceed what deals close at.</p>
+    </div>
+  </section>
+
+  <section id="market">
+    <p class="kicker">7 · Who is selling</p>
+    <h2>An agents' market, full of repeat ads</h2>
+    <p class="answer" id="market-answer"></p>
+    <div class="row2">
+      <div class="card">
+        <h3>Share of ads that repeat another ad</h3>
+        <p class="sub">Same neighbourhood, size, price and rooms as an older ad. Counted once in every price here.</p>
+        <div id="chart-dups" class="chart"></div>
+      </div>
+      <div class="card">
+        <h3>Plot ads per house ad</h3>
+        <p class="sub">A rough gauge of how much of each market is land held as an investment.</p>
+        <div id="chart-mix" class="chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="method">
+    <p class="kicker">How it was built</p>
+    <h2>124,521 listings in fifteen minutes</h2>
+    <div class="prose">
+      <p><strong>Read the data the page already ships.</strong> Zameen's search pages are rendered on the server
+        and carry their data as JSON: each page holds 25 complete listings, with price, area, GPS coordinates and
+        the full location tree. So the scraper never opens individual ads. A whole city is a few hundred to a
+        couple of thousand requests.</p>
+      <p><strong>Get past the 10,000-result wall.</strong> Zameen stops serving any search after page 400. Large
+        searches (Lahore has 32,000 plot ads) are split recursively into price bands until each fits, with
+        overlapping boundaries so nothing falls through a gap. Coverage is checked against Zameen's own totals:
+        <span data-t="coverage"></span>.</p>
+      <p><strong>Fast without being rude.</strong> Requests run in parallel under an AIMD controller, the scheme
+        TCP uses: one more in flight after every ten clean responses, half as many on any error, and a hard
+        ceiling of about seven per second. The scraper identifies itself honestly and stops if it is blocked.
+        It never was. Opening every ad one at a time would have taken about 56 hours.</p>
+      <p><strong>Clean, but never delete.</strong> Seven rules flag rows rather than removing them. The largest is
+        repeat ads: the same plot posted by several agencies is one price, not twelve. Outliers are judged only
+        against their own neighbourhood. One rule exists because of a surprise in the data: DHA Phase 4
+        Islamabad's houses first came out at 16 lakh a marla, a third of the going rate, because half its
+        "houses" were plots filed under the wrong category.</p>
+      <p><strong>Medians, not means.</strong> One mistyped price ("4.5 lakh" for "4.5 crore") can drag a mean by
+        millions but barely moves a median. On the map, colours split each city's listings into fifths, so the
+        full scale is used in every city.</p>
+      <p class="stack">Python · requests · pandas · H3 · Leaflet · Observable Plot. Personal data (seller names and
+        phone numbers) is dropped before anything is saved, and only aggregates are published.</p>
+    </div>
+  </section>
+
+  <section id="caveats">
+    <h2>What this data can't tell you</h2>
+    <ul class="caveats">
+      <li><strong>Asking, not selling.</strong> These are the prices sellers hope for. Deals usually close lower,
+        and nobody publishes those.</li>
+      <li><strong>Zameen is not the whole market.</strong> Planned societies are heavily listed. Old city centres,
+        informal settlements and private sales are thin or missing, so blank map space means "no listings", not "no value".</li>
+      <li><strong>One snapshot.</strong> These are prices on <span data-t="date"></span>. The pipeline keeps a
+        history, so trends will build up as it runs again.</li>
+      <li><strong>Zameen's own geography.</strong> City lines and neighbourhood names are Zameen's. "Islamabad"
+        includes the schemes along the GT Road toward Rawalpindi, for example.</li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <p>Data: Zameen.com public listings, scraped <span data-t="date"></span>. Basemap © Esri, OpenStreetMap
+      contributors. Built with Python, Leaflet and Observable Plot.</p>
+  </footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.16/dist/plot.umd.min.js"></script>
+<script src="story.js"></script>
 </body>
 </html>

@@ -2,8 +2,9 @@
 
 A fast, resumable scraper that collects **every active for-sale listing** for a city on
 [Zameen.com](https://www.zameen.com), Pakistan's largest property portal, and turns them into
-**price per marla by area**, with houses and residential plots kept separate, shown on an
-**interactive price map** ([`site/`](site/), see [The map](#the-map)).
+**price per marla by area**, with houses and residential plots kept separate. The results are published
+as a **portfolio write-up with dashboards and a live price map** ([`site/`](site/), see
+[The write-up and the map](#the-write-up-and-the-map)).
 
 Cities so far: **Faisalabad, Lahore, Islamabad and Karachi**. Adding another city, or commercial property, is a config
 change (see [Adding cities and categories](#adding-cities-and-categories)).
@@ -23,14 +24,14 @@ Snapshots of 11 November 2026. Houses and residential plots, for sale:
 
 | City | Type | On Zameen | Scraped | Used for pricing | **Median / marla** | Mean / marla | Middle 50% | Main areas 5+ | Sub-areas 5+ | Exact GPS |
 |---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|
-| Faisalabad | Houses | 794 | 794 (100.00%) | 677 | **46.0 lakh** | 45.4 lakh | 35.7 lakh – 53.8 lakh | 23 | 15 | 98.9% |
-| Faisalabad | Plots | 1,750 | 1,750 (100.00%) | 1,115 | **11.8 lakh** | 14.0 lakh | 8.2 lakh – 20.0 lakh | 18 | 48 | 99.5% |
-| Lahore | Houses | 25,013 | 25,006 (99.97%) | 16,265 | **45.7 lakh** | 48.6 lakh | 37.5 lakh – 55.6 lakh | 167 | 249 | 98.3% |
-| Lahore | Plots | 32,391 | 32,389 (99.99%) | 16,513 | **16.2 lakh** | 17.8 lakh | 11.0 lakh – 23.0 lakh | 134 | 258 | 96.8% |
-| Islamabad | Houses | 10,847 | 10,847 (100.00%) | 7,805 | **57.5 lakh** | 67.7 lakh | 44.0 lakh – 84.0 lakh | 80 | 125 | 99.1% |
-| Islamabad | Plots | 30,286 | 30,286 (100.00%) | 14,680 | **15.5 lakh** | 19.4 lakh | 10.0 lakh – 23.0 lakh | 94 | 199 | 99.5% |
-| Karachi | Houses | 12,055 | 12,055 (100.00%) | 7,940 | **62.5 lakh** | 70.9 lakh | 45.8 lakh – 85.0 lakh | 46 | 176 | 99.2% |
-| Karachi | Plots | 11,394 | 11,394 (100.00%) | 6,516 | **18.2 lakh** | 27.3 lakh | 8.5 lakh – 36.2 lakh | 36 | 168 | 99.3% |
+| Faisalabad | Houses | 794 | 794 (100.00%) | 675 | **46.0 lakh** | 45.4 lakh | 35.7 lakh – 53.8 lakh | 23 | 15 | 98.9% |
+| Faisalabad | Plots | 1,750 | 1,750 (100.00%) | 1,114 | **11.8 lakh** | 14.0 lakh | 8.2 lakh – 19.9 lakh | 18 | 48 | 99.5% |
+| Lahore | Houses | 25,013 | 25,006 (99.97%) | 16,208 | **45.8 lakh** | 48.7 lakh | 37.5 lakh – 55.6 lakh | 167 | 247 | 98.3% |
+| Lahore | Plots | 32,391 | 32,389 (99.99%) | 16,494 | **16.2 lakh** | 17.8 lakh | 11.0 lakh – 23.0 lakh | 134 | 258 | 96.8% |
+| Islamabad | Houses | 10,847 | 10,847 (100.00%) | 7,739 | **57.8 lakh** | 68.0 lakh | 44.7 lakh – 84.4 lakh | 77 | 125 | 99.1% |
+| Islamabad | Plots | 30,286 | 30,286 (100.00%) | 14,672 | **15.5 lakh** | 19.4 lakh | 10.0 lakh – 23.0 lakh | 94 | 199 | 99.5% |
+| Karachi | Houses | 12,055 | 12,055 (100.00%) | 7,909 | **62.5 lakh** | 70.9 lakh | 45.8 lakh – 85.0 lakh | 46 | 174 | 99.2% |
+| Karachi | Plots | 11,394 | 11,394 (100.00%) | 6,506 | **18.2 lakh** | 27.3 lakh | 8.5 lakh – 36.0 lakh | 36 | 168 | 99.3% |
 
 | Crawl | Snapshot | Listings scraped / on Zameen | Requests | Time | Retries | Blocks |
 |---|---|---:|---:|---:|---:|---:|
@@ -46,12 +47,12 @@ Most and least expensive main areas (median per marla; Faisalabad areas with 5+ 
 |---|---|---|---|
 | Faisalabad | Houses | Canal Garden (58.3 lakh), Canal Road (57.3 lakh), Four Season Housing (55.0 lakh) | Khayaban Colony 2 (25.2 lakh) |
 | Faisalabad | Plots | Canal Road (24.3 lakh), Eden Valley (24.3 lakh), Four Season Housing (23.9 lakh) | FDA City (4.5 lakh) |
-| Lahore | Houses | Gulberg (69.0 lakh), Cavalry Extension (60.0 lakh), Shadman (60.0 lakh) | Lahore Motorway City (17.1 lakh) |
+| Lahore | Houses | Gulberg (68.7 lakh), Cavalry Extension (60.0 lakh), Shadman (60.0 lakh) | Lahore Motorway City (17.1 lakh) |
 | Lahore | Plots | Model Town (51.1 lakh), Johar Town (31.2 lakh), EME Society (27.5 lakh) | Bedian Road (2.8 lakh) |
-| Islamabad | Houses | E-7 (175.0 lakh), F-6 (144.8 lakh), F-7 (139.8 lakh) | Bhara kahu (21.1 lakh) |
+| Islamabad | Houses | E-7 (175.0 lakh), F-6 (145.0 lakh), F-7 (139.8 lakh) | Bhara kahu (21.1 lakh) |
 | Islamabad | Plots | F-11 (75.0 lakh), D-12 (68.1 lakh), G-13 (52.5 lakh) | E-19 (2.6 lakh) |
-| Karachi | Houses | Navy Housing Scheme Karsaz (171.4 lakh), Hill Park (129.2 lakh), KDA Scheme 1 (112.5 lakh) | Bahria Town Karachi (27.6 lakh) |
-| Karachi | Plots | Jamshed Town (69.4 lakh), DHA Defence (62.5 lakh), Gulshan-e-Iqbal Town (62.5 lakh) | Bahria Town Karachi (6.6 lakh) |
+| Karachi | Houses | Navy Housing Scheme Karsaz (171.4 lakh), Hill Park (129.2 lakh), KDA Scheme 1 (113.4 lakh) | Bahria Town Karachi (27.6 lakh) |
+| Karachi | Plots | Jamshed Town (69.4 lakh), DHA Defence (62.5 lakh), Gulshan-e-Iqbal Town (62.3 lakh) | Bahria Town Karachi (6.6 lakh) |
 
 Full tables, coverage and data-quality numbers per city: [`reports/`](reports/) (e.g.
 [`reports/lahore_summary.md`](reports/lahore_summary.md)). Machine-readable per-area tables:
@@ -67,22 +68,39 @@ Full tables, coverage and data-quality numbers per city: [`reports/`](reports/) 
   Lahore's (the parity holds even for same-size houses: 5 marla, 45.0 vs 47.8 lakh). Islamabad's plot median
   (15.5 lakh) is below Lahore's because thousands of its plot ads are in private schemes far outside the
   sectors (PECHS alone has 292 at about 4 lakh), while sector plots run 40–75 lakh.
-- **Karachi has the widest plot spread** (middle 50%: 8.5 to 36.2 lakh): DHA City and Bahria Town Karachi
+- **Karachi has the widest plot spread** (middle 50%: 8.5 to 36.0 lakh): DHA City and Bahria Town Karachi
   (about 7 lakh) against DHA Defence (62.5 lakh).
 - **Karachi prices in square yards.** 1 marla = 25 sq yd (Zameen's 225 sq ft marla), so divide any
   per-marla figure by 25: Karachi's 62.5 lakh/marla median house is about 2.5 lakh per sq yd.
-- **Big names hide wide ranges.** "DHA Defence" in Lahore is one main area with 4,836 house listings, and its
+- **Big names hide wide ranges.** "DHA Defence" in Lahore is one main area with 4,814 house listings, and its
   phases (level 4) differ a lot. The map should use level 4 wherever there are enough listings.
 
 ---
 
-## The map
+## The write-up and the map
 
-[`site/`](site/) is a static web page (Leaflet, no build step) that reads `site/data/*.json`. To run it:
+[`site/`](site/) is a static site with no build step. To run it:
 
 ```bash
 python3 -m http.server 8766 --directory site     # then open http://localhost:8766
 ```
+
+- **`index.html`, the write-up** ("What a marla costs"). It has headline numbers, the live map embedded, and
+  seven findings, each with a chart:
+  1. **City ranking:** Karachi asks the most for houses and for plots.
+  2. **Distance:** the location premium lives in the land. Islamabad plots fall about 21x from Blue Area
+     to the edge, houses about 5x.
+  3. **Size:** inside the same neighbourhood a 1-kanal plot asks about 21% less per marla than a 5-marla one.
+  4. **Brands:** DHA and Bahria Town prices follow distance from the centre, not the brand.
+  5. **Spread:** how far apart the priciest and cheapest neighbourhoods are, as an interactive ranking.
+  6. **Budget tool:** what a given budget buys, by type and size, in every city.
+  7. **Who sells:** agency share, repeat ads, and plot-to-house mix.
+
+  It ends with how the data was built, and its caveats. Every number in the text is computed in the browser
+  from `site/data/insights.json` (`python -m zameen map` writes it from the listing data, see
+  `zameen/insights.py`), so a re-scrape updates text and charts together. Charts use
+  [Observable Plot](https://observablehq.com/plot/), with hover tooltips, light/dark themes and phone layouts.
+- **`map.html`, the live map**, described below. It is embedded in the write-up and also works full screen.
 
 - **City switcher and Houses / Plots toggle.** The headline shows the city median and the middle half of listings.
 - **Named areas:** one circle per Zameen location at its centre. Colour = median price per marla,
@@ -148,7 +166,8 @@ so price trends build up automatically if you run it on a schedule.
                                             ──► aggregates/<city>/price_per_marla_history.csv  (committed)
                                   report.py ──► reports/<city>_summary.md                      (committed)
                                  mapdata.py ──► site/data/<city>.json (areas + hex grid)       (committed)
-                                                   └─► site/ (index.html, app.js) = the map
+                                insights.py ──► site/data/insights.json (write-up numbers)     (committed)
+                                                   └─► site/index.html (write-up) + map.html (map)
 ```
 
 **1. Search pages only, never ad pages.** Zameen's search pages are rendered on the server and embed their
@@ -246,19 +265,24 @@ tables use only unflagged rows.
 | 4 | `installment_plan` | instalment ads: the price is often the total paid over years, not a cash price |
 | 5 | `probable_duplicate` | same category, location, price, area and rooms as an older ad |
 | 6 | `ppm_outlier` | at least 2x off its own society's median **and** robust z > 3.5 |
+| 7 | `wrong_category` | filed under the wrong type: a "house" whose title is about a plot or shop and never mentions a house, or a "plot" whose title describes a house (not building one) |
+
+Rule 7 came from the data. DHA Phase 4 Islamabad's houses first came out at 16 lakh/marla, a third of the going
+rate. Half its "houses" were plot ads ("Residential Plot Available For Sale", 0 rooms). With the rule, that
+area reads 47.5 lakh.
 
 Rows flagged, by city:
 
-| City | Type | 2 too small / large | 3 out of bounds | 4 instalment | 5 duplicate | 6 outlier | Median: without vs with duplicates |
-|---|---|---:|---:|---:|---:|---:|---|
-| Faisalabad | Houses | 0 / 0 | 0 | 0 | 113 | 4 | 46.0 lakh vs 47.5 lakh |
-| Faisalabad | Plots | 0 / 1 | 1 | 16 | 617 | 7 | 11.8 lakh vs 11.0 lakh |
-| Lahore | Houses | 0 / 1 | 1 | 402 | 8,553 | 91 | 45.7 lakh vs 46.7 lakh |
-| Lahore | Plots | 0 / 38 | 2 | 377 | 15,559 | 165 | 16.2 lakh vs 15.6 lakh |
-| Islamabad | Houses | 1 / 2 | 1 | 37 | 2,934 | 73 | 57.5 lakh vs 58.0 lakh |
-| Islamabad | Plots | 0 / 33 | 4 | 111 | 15,360 | 155 | 15.5 lakh vs 16.1 lakh |
-| Karachi | Houses | 1 / 0 | 0 | 57 | 4,014 | 56 | 62.5 lakh vs 64.3 lakh |
-| Karachi | Plots | 0 / 6 | 0 | 48 | 4,778 | 64 | 18.2 lakh vs 19.2 lakh |
+| City | Type | 2 too small / large | 3 out of bounds | 4 instalment | 5 duplicate | 6 outlier | 7 wrong category | Median: without vs with duplicates |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| Faisalabad | Houses | 0 / 0 | 0 | 0 | 113 | 4 | 2 | 46.0 lakh vs 47.5 lakh |
+| Faisalabad | Plots | 0 / 1 | 1 | 16 | 617 | 7 | 1 | 11.8 lakh vs 11.0 lakh |
+| Lahore | Houses | 0 / 1 | 1 | 402 | 8,553 | 86 | 69 | 45.8 lakh vs 46.7 lakh |
+| Lahore | Plots | 0 / 38 | 2 | 377 | 15,559 | 165 | 34 | 16.2 lakh vs 15.6 lakh |
+| Islamabad | Houses | 1 / 2 | 1 | 37 | 2,934 | 56 | 88 | 57.8 lakh vs 58.0 lakh |
+| Islamabad | Plots | 0 / 33 | 4 | 111 | 15,360 | 153 | 19 | 15.5 lakh vs 16.1 lakh |
+| Karachi | Houses | 1 / 0 | 0 | 57 | 4,014 | 52 | 37 | 62.5 lakh vs 64.3 lakh |
+| Karachi | Plots | 0 / 6 | 0 | 48 | 4,778 | 63 | 14 | 18.2 lakh vs 19.1 lakh |
 
 **Rule 5 (duplicates) is the big one, and a judgement call.** In new societies the same plot is often
 posted by 4–6 agencies (in Citi Housing Samundri Road, Faisalabad, one 5 marla plot at 42.5 lakh appears as 12 identical ads from
@@ -328,8 +352,8 @@ Sizes (houses + residential plots, 11 Nov 2026). Once the client reaches full sp
 
 ## Tests
 
-`pytest -q` runs 15 tests on synthetic pages: JSON extraction, removal of personal data, marla maths,
-location levels, every cleaning rule, aggregation, URL building, price-band splitting and the map's
+`pytest -q` runs 16 tests on synthetic pages: JSON extraction, removal of personal data, marla maths,
+location levels, every cleaning rule (including the wrong-category rule), aggregation, URL building, price-band splitting and the map's
 colour breaks. Fixtures are
 made up, so no real seller data is committed.
 
@@ -344,8 +368,9 @@ zameen/
   build.py             cleaning flags, de-duplication, per-area aggregation
   report.py            markdown summary per city
   mapdata.py           aggregates + H3 hex grid -> site/data/<city>.json
+  insights.py          the write-up's analyses -> site/data/insights.json
   __main__.py          CLI
-site/                  the interactive map (index.html, app.js, style.css, data/)
+site/                  index.html + story.js/css (write-up), map.html + map.js/css (live map), data/
 aggregates/<city>/     per-area price tables (committed)
 reports/               per-city summary
 tests/

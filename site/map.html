@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Price per Marla Map</title>
+  <meta name="description" content="Median asking price per marla by area for houses and residential plots in Pakistani cities, from every Zameen.com listing.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="map.css">
+</head>
+<body>
+  <div id="map" aria-label="Map of price per marla by area"></div>
+
+  <aside id="panel" class="panel" aria-label="Map controls and area list">
+    <button id="sheet-toggle" class="sheet-handle" aria-expanded="true" aria-controls="panel-body">
+      <span class="sheet-grip" aria-hidden="true"></span>
+      <span class="sr-only">Show or hide panel</span>
+    </button>
+
+    <header class="panel-head">
+      <p class="eyebrow">Asking price per marla</p>
+      <div class="title-row">
+        <label class="sr-only" for="city">City</label>
+        <select id="city" class="city-select"></select>
+      </div>
+      <div class="seg" role="radiogroup" aria-label="Property type" id="cat-seg">
+        <button role="radio" data-cat="houses" aria-checked="true">Houses</button>
+        <button role="radio" data-cat="residential_plots" aria-checked="false">Plots</button>
+      </div>
+    </header>
+
+    <div id="panel-body" class="panel-body">
+      <section class="headline" aria-live="polite">
+        <div class="hero" id="hero-value">–</div>
+        <div class="hero-sub" id="hero-sub"></div>
+      </section>
+
+      <section class="controls">
+        <div class="control">
+          <span class="control-label">Show</span>
+          <div class="seg seg-sm" role="radiogroup" aria-label="Layer" id="layer-seg">
+            <button role="radio" data-layer="areas" aria-checked="true">Named areas</button>
+            <button role="radio" data-layer="grid" aria-checked="false">Grid</button>
+          </div>
+        </div>
+        <div class="control" id="detail-control">
+          <span class="control-label">Detail</span>
+          <div class="seg seg-sm" role="radiogroup" aria-label="Area detail" id="detail-seg">
+            <button role="radio" data-detail="auto" aria-checked="true">Auto</button>
+            <button role="radio" data-detail="3" aria-checked="false">Main</button>
+            <button role="radio" data-detail="4" aria-checked="false">Sub-area</button>
+            <button role="radio" data-detail="5" aria-checked="false">Society</button>
+          </div>
+        </div>
+        <div class="control">
+          <label class="control-label" for="unit">Unit</label>
+          <select id="unit" class="small-select">
+            <option value="marla">per marla</option>
+            <option value="sqft">per sq ft</option>
+            <option value="sqyd">per sq yd</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="legend" aria-label="Colour legend">
+        <div class="legend-scale" id="legend-scale"></div>
+        <div class="legend-labels" id="legend-labels"></div>
+        <p class="legend-note" id="legend-note"></p>
+      </section>
+
+      <section class="list-wrap">
+        <div class="list-head">
+          <h2 id="list-title">Areas</h2>
+          <label class="sr-only" for="search">Search areas</label>
+          <input id="search" type="search" placeholder="Search areas" autocomplete="off">
+        </div>
+        <ol id="area-list" class="area-list"></ol>
+      </section>
+
+      <footer class="panel-foot">
+        <p>Median <strong>asking</strong> prices of every for-sale listing on Zameen.com, scraped
+          <span id="snapshot-date"></span>. Repeated ads count once; outliers and instalment ads are left out.
+          1 marla = 225 sq ft = 25 sq yd. Areas with fewer than 5 listings are drawn hollow; blank space means
+          no listings, not no value.</p>
+        <p><a href="index.html" target="_top">Read the write-up: what the prices reveal →</a></p>
+      </footer>
+    </div>
+  </aside>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="map.js"></script>
+</body>
+</html>

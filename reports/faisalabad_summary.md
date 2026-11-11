@@ -17,12 +17,12 @@ Rows are flagged, never deleted. Flagged rows are left out of the price tables.
 
 | Category | Listings | Usable for pricing | Flag counts |
 |---|---:|---:|---|
-| Houses | 794 | 677 | probable_duplicate 113, ppm_outlier 4 |
-| Residential plots | 1,750 | 1,115 | probable_duplicate 617, installment_plan 16, ppm_outlier 7, ppm_out_of_bounds 1, area_too_large 1 |
+| Houses | 794 | 675 | probable_duplicate 113, ppm_outlier 4, wrong_category 2 |
+| Residential plots | 1,750 | 1,114 | probable_duplicate 617, installment_plan 16, ppm_outlier 7, ppm_out_of_bounds 1, wrong_category 1, area_too_large 1 |
 
 ## Houses
 
-City-wide median **46.0 lakh per marla** (mean 45.4 lakh, IQR 35.7 lakh to 53.8 lakh, 677 listings).
+City-wide median **46.0 lakh per marla** (mean 45.4 lakh, IQR 35.7 lakh to 53.8 lakh, 675 listings).
 
 ### All main areas with at least 5 listings, most expensive first
 
@@ -32,8 +32,8 @@ City-wide median **46.0 lakh per marla** (mean 45.4 lakh, IQR 35.7 lakh to 53.8 
 | Canal Road | 104 | 57.3 lakh | 56.8 lakh | 8.94 |
 | Four Season Housing | 13 | 55.0 lakh | 53.6 lakh | 5 |
 | Eden Valley | 65 | 55.0 lakh | 55.0 lakh | 6 |
-| Peoples Colony No 1 | 8 | 53.0 lakh | 51.4 lakh | 15 |
 | Eden Orchard | 23 | 52.0 lakh | 50.8 lakh | 5 |
+| Peoples Colony No 1 | 7 | 51.0 lakh | 49.9 lakh | 10 |
 | Samundari Road | 25 | 50.0 lakh | 47.4 lakh | 5 |
 | Wapda City | 70 | 48.0 lakh | 48.2 lakh | 10 |
 | Eden Gardens | 42 | 47.6 lakh | 46.0 lakh | 5 |
@@ -42,7 +42,7 @@ City-wide median **46.0 lakh per marla** (mean 45.4 lakh, IQR 35.7 lakh to 53.8 
 | Sargodha Road | 5 | 41.7 lakh | 45.7 lakh | 5 |
 | Ghalib City | 7 | 41.7 lakh | 42.7 lakh | 4 |
 | Gulberg Valley | 12 | 38.8 lakh | 38.9 lakh | 3 |
-| Satiana Road | 56 | 37.4 lakh | 37.3 lakh | 6 |
+| Satiana Road | 55 | 37.2 lakh | 37.0 lakh | 6 |
 | Lower Canal Road | 18 | 36.2 lakh | 35.4 lakh | 5 |
 | Madina Town | 15 | 36.0 lakh | 36.6 lakh | 5 |
 | Muslim Town | 5 | 35.0 lakh | 35.0 lakh | 5 |
@@ -74,7 +74,7 @@ City-wide median **46.0 lakh per marla** (mean 45.4 lakh, IQR 35.7 lakh to 53.8 
 
 ## Residential plots
 
-City-wide median **11.8 lakh per marla** (mean 14.0 lakh, IQR 8.2 lakh to 20.0 lakh, 1,115 listings).
+City-wide median **11.8 lakh per marla** (mean 14.0 lakh, IQR 8.2 lakh to 19.9 lakh, 1,114 listings).
 
 ### All main areas with at least 5 listings, most expensive first
 
@@ -83,7 +83,7 @@ City-wide median **11.8 lakh per marla** (mean 14.0 lakh, IQR 8.2 lakh to 20.0 l
 | Canal Road | 88 | 24.3 lakh | 24.5 lakh | 12 |
 | Eden Valley | 19 | 24.3 lakh | 23.6 lakh | 7 |
 | Four Season Housing | 10 | 23.9 lakh | 25.4 lakh | 5.06 |
-| Eden Gardens | 7 | 23.6 lakh | 25.1 lakh | 7 |
+| Eden Gardens | 6 | 23.3 lakh | 23.4 lakh | 7 |
 | Wapda City | 198 | 20.6 lakh | 20.8 lakh | 15 |
 | Eden Orchard | 18 | 20.0 lakh | 19.8 lakh | 9.6 |
 | Sitara Villas | 16 | 19.9 lakh | 20.1 lakh | 40 |

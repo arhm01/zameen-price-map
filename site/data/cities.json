@@ -7,7 +7,7 @@
    "houses",
    "residential_plots"
   ],
-  "listings": 32778
+  "listings": 32702
  },
  {
   "key": "islamabad",
@@ -17,7 +17,7 @@
    "houses",
    "residential_plots"
   ],
-  "listings": 22485
+  "listings": 22411
  },
  {
   "key": "karachi",
@@ -27,7 +27,7 @@
    "houses",
    "residential_plots"
   ],
-  "listings": 14456
+  "listings": 14415
  },
  {
   "key": "faisalabad",
@@ -37,6 +37,6 @@
    "houses",
    "residential_plots"
   ],
-  "listings": 1792
+  "listings": 1789
  }
 ]
