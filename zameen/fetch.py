@@ -14,6 +14,11 @@ How it avoids getting blocked:
   3. A minimum gap between request starts, so even at max concurrency the
      request rate has a hard ceiling.
   4. Hard stop (BlockedError) after a few block responses in a row.
+  5. Immediate stop (ChallengeError) on a bot-check challenge: since
+     2026-11-15 zameen answers scripted clients with HTTP 401 and
+     `www-authenticate: hb-interstitialCheckbox, hb-interstitialCaptcha`, a
+     checkbox/CAPTCHA page meant for a human. Only a person can answer it, so
+     retrying is pointless and rude, and getting around it is off limits.
 """
 
 from __future__ import annotations
@@ -35,6 +40,21 @@ SECURITY_CHECK_MARKER = "<title>Security check"
 
 class BlockedError(RuntimeError):
     """The site is refusing us. Stop instead of hammering it."""
+
+
+class ChallengeError(BlockedError):
+    """The site wants a human to pass a checkbox/CAPTCHA. Stop at once."""
+
+
+def is_challenge(status: int, headers) -> bool:
+    """True for a bot-check challenge: HTTP 401 asking for a checkbox, CAPTCHA
+    or login (zameen's `www-authenticate: hb-interstitial...`). A plain 401
+    with no such header is treated the same, since zameen has no login wall on
+    public search pages."""
+    if status != 401:
+        return False
+    auth = (headers.get("www-authenticate") or "").lower()
+    return not auth or any(k in auth for k in ("captcha", "interstitial", "checkbox", "login"))
 
 
 @dataclass
@@ -140,6 +160,11 @@ class Client:
                     self.stats["requests"] += 1
                     self.stats["bytes"] += len(r.content)   # decompressed size; on the wire it is ~6x less (gzip)
                 text = r.text
+                if is_challenge(r.status_code, r.headers):
+                    with self._lock:
+                        self.stats["blocks"] += 1
+                    raise ChallengeError(
+                        f"HTTP 401 bot-check challenge ({r.headers.get('www-authenticate', 'no details')}) on {url}")
                 if r.status_code == 403 or SECURITY_CHECK_MARKER in text[:3000]:
                     cooldown = 30.0
                     self._record_block(url, f"HTTP {r.status_code} / security check")

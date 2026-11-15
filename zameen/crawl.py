@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import shutil
 import logging
 import math
 import time
@@ -312,8 +313,14 @@ def crawl_city(cfg: Config, city: City, categories: list[Category], client: Clie
         for cat in categories:
             crawl_category(cfg, client, snap, cat, max_pages=max_pages)
     except BlockedError:
-        snap.manifest["status"] = "blocked"
-        snap.save_manifest()
+        if not any(snap.dir.rglob("*.json.gz")):
+            # Refused before a single page was saved: an empty snapshot would
+            # only clutter data/raw, so drop it (build ignores it either way).
+            shutil.rmtree(snap.dir, ignore_errors=True)
+            log.info("removed empty snapshot %s", snap.id)
+        else:
+            snap.manifest["status"] = "blocked"
+            snap.save_manifest()
         raise
     except BaseException:
         snap.manifest["status"] = "interrupted"

@@ -12,6 +12,14 @@ change (see [Adding cities and categories](#adding-cities-and-categories)).
 Every design decision is explained, both here and in comments in the code, because this is also a learning
 project.
 
+> **Status (15 November 2026): scraping is paused by Zameen.** Zameen now answers scripted clients on every
+> page, including the homepage, with HTTP 401 and a checkbox/CAPTCHA bot check
+> (`www-authenticate: hb-interstitialCheckbox, hb-interstitialCaptcha`). The search pages are still allowed by
+> robots.txt, but a challenge meant for a human is a clear "no", so the scraper doesn't try to get around it.
+> It stops after the first challenged request (no retries), deletes the empty snapshot and leaves everything
+> else as it was. All data, aggregates and the site come from the **11 November 2026** snapshot
+> (124,521 listings). Re-run `python -m zameen run` later: if Zameen lifts the check, it carries on as normal.
+
 > **Data notice.** Listing-level data is **not** in this repository. It is Zameen's content. Seller
 > names and phone numbers are never stored at all. The repo has the code and the **per-area aggregate
 > tables** (`aggregates/`), which are what the map needs. See [Data use](#data-use).

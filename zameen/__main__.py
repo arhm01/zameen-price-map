@@ -23,7 +23,7 @@ import time
 from zameen.build import build_snapshot
 from zameen.config import DEFAULT_CONFIG, load_config
 from zameen.crawl import crawl_city
-from zameen.fetch import BlockedError, Client
+from zameen.fetch import BlockedError, ChallengeError, Client
 from zameen.insights import export_insights
 from zameen.mapdata import export_map
 from zameen.report import write_report
@@ -79,6 +79,12 @@ def main(argv: list[str] | None = None) -> int:
             try:
                 snap = crawl_city(cfg, city, categories, client, max_pages=args.max_pages,
                                   force_new=args.new)
+            except ChallengeError as e:
+                log.error("%s: %s", city.key, e)
+                log.error("zameen.com is asking automated clients to pass a bot check (checkbox/CAPTCHA). "
+                          "Nothing new was scraped; the existing data, aggregates and site are unchanged. "
+                          "This scraper won't try to get around it: re-run later to see if it has been lifted.")
+                return 2
             except BlockedError as e:
                 log.error("%s: %s. Pages saved so far are kept; re-run later to resume.", city.key, e)
                 return 2
